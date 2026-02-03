@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝天征程 - 航空减排决策模拟器</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a73e8',
+                        secondary: '#34a853',
+                        warning: '#fbbc04',
+                        danger: '#ea4335',
+                        dark: '#202124',
+                        light: '#f8f9fa'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, #1a73e8, #34a853);
+            }
+            .bg-gradient-primary {
+                background-image: linear-gradient(135deg, #1a73e8, #0d5bba);
+            }
+            .bg-gradient-secondary {
+                background-image: linear-gradient(135deg, #34a853, #2c8e47);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light min-h-screen font-sans">
+    <!-- 背景图 -->
+    <div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ae20293e6acd4d6baa0abd78b13e8e38~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692851&x-signature=aLI8UvGPD6uQENsVf2DCPplIhaM%3D" 
+             alt="背景" class="w-full h-full object-cover">
+    </div>
+
+    <!-- 主内容 -->
+    <div class="relative z-10">
+        <!-- 导航栏 -->
+        <nav class="bg-white shadow-md py-4">
+            <div class="container mx-auto px-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/75511da6c44c48b1aa931b05dfa3beb5~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692828&x-signature=yJT70ptJthYREqKkTh6Hg4EpuoM%3D" 
+                         alt="蓝天征程" class="h-10">
+                    <h1 class="text-2xl font-bold text-primary hidden md:block">蓝天征程</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="text-gray-600 hover:text-primary transition-colors">关于游戏</a>
+                    <a href="#" class="text-gray-600 hover:text-primary transition-colors">游戏指南</a>
+                    <a href="tutorial.html" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                        开始游戏
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 英雄区 -->
+        <section class="py-16 md:py-24">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+                    <div class="md:w-1/2 mb-10 md:mb-0 animate-fade-in">
+                        <h1 class="text-4xl md:text-5xl font-bold mb-6 text-gradient">
+                            蓝天征程
+                        </h1>
+                        <h2 class="text-2xl md:text-3xl font-semibold mb-6 text-gray-700">
+                            航空减排决策模拟器
+                        </h2>
+                        <p class="text-lg text-gray-600 mb-8">
+                            在这个5年规划模拟器中，你将扮演航空公司决策者，通过战略投资和运营优化，
+                            在满足减排目标的同时保持财务健康和公司声誉。
+                        </p>
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                            <a href="tutorial.html" class="bg-gradient-primary text-white text-center py-3 px-6 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                                开始游戏
+                            </a>
+                            <a href="#features" class="border-2 border-primary text-primary text-center py-3 px-6 rounded-lg font-semibold hover:bg-primary hover:text-white transition-all">
+                                了解更多
+                            </a>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center animate-float">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/75511da6c44c48b1aa931b05dfa3beb5~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692828&x-signature=yJT70ptJthYREqKkTh6Hg4EpuoM%3D" 
+                             alt="蓝天征程" class="w-64 h-64 md:w-80 md:h-80">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏特色 -->
+        <section id="features" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">游戏特色</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- 特色1 -->
+                    <div class="bg-white p-6 rounded-xl shadow-md card-hover animate-slide-up" style="animation-delay: 0.1s;">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fa fa-line-chart text-2xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-center mb-4">战略决策</h3>
+                        <p class="text-gray-600 text-center">
+                            在机队投资、运营优化和碳市场交易之间做出平衡决策，应对航空业减排挑战。
+                        </p>
+                    </div>
+                    
+                    <!-- 特色2 -->
+                    <div class="bg-white p-6 rounded-xl shadow-md card-hover animate-slide-up" style="animation-delay: 0.2s;">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fa fa-leaf text-2xl text-secondary"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-center mb-4">环保挑战</h3>
+                        <p class="text-gray-600 text-center">
+                            设定5年减排目标，通过可持续航空燃料、新技术投资等多种方式实现碳中和。
+                        </p>
+                    </div>
+                    
+                    <!-- 特色3 -->
+                    <div class="bg-white p-6 rounded-xl shadow-md card-hover animate-slide-up" style="animation-delay: 0.3s;">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fa fa-random text-2xl text-warning"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-center mb-4">随机事件</h3>
+                        <p class="text-gray-600 text-center">
+                            应对政策变化、技术突破和市场波动等随机事件，考验你的应变能力。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏玩法 -->
+        <section class="py-16 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">游戏玩法</h2>
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex flex-col md:flex-row items-center mb-12">
+                        <div class="md:w-1/3 mb-6 md:mb-0">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                                <span class="text-2xl font-bold text-primary">1</span>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 md:pl-8">
+                            <h3 class="text-xl font-semibold mb-3">完成入门练习</h3>
+                            <p class="text-gray-600">
+                                通过一系列互动练习题，了解航空减排的基本概念和游戏机制，为正式游戏做好准备。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center mb-12">
+                        <div class="md:w-1/3 mb-6 md:mb-0">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                                <span class="text-2xl font-bold text-primary">2</span>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 md:pl-8">
+                            <h3 class="text-xl font-semibold mb-3">制定年度决策</h3>
+                            <p class="text-gray-600">
+                                每年你需要在有限预算内做出投资决策，平衡短期成本和长期收益，应对随机事件的挑战。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center mb-12">
+                        <div class="md:w-1/3 mb-6 md:mb-0">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                                <span class="text-2xl font-bold text-primary">3</span>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 md:pl-8">
+                            <h3 class="text-xl font-semibold mb-3">监控进度和调整策略</h3>
+                            <p class="text-gray-600">
+                                通过年度报告和实时数据监控，评估你的决策效果，及时调整策略以达成5年减排目标。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/3 mb-6 md:mb-0">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                                <span class="text-2xl font-bold text-primary">4</span>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 md:pl-8">
+                            <h3 class="text-xl font-semibold mb-3">完成五年规划</h3>
+                            <p class="text-gray-600">
+                                五年规划结束后，系统将评估你的整体表现，包括减排目标完成情况、财务健康状况和公司声誉。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 号召行动 -->
+        <section class="py-16 bg-gradient-primary text-white">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl font-bold mb-6">准备好开始你的蓝天征程了吗？</h2>
+                <p class="text-xl mb-8 max-w-2xl mx-auto">
+                    通过完成入门练习，掌握航空减排的关键概念，为正式游戏做好准备。
+                </p>
+                <a href="tutorial.html" class="bg-white text-primary text-center py-3 px-8 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-lg">
+                    开始练习
+                </a>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="bg-gray-800 text-white py-8">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/75511da6c44c48b1aa931b05dfa3beb5~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692828&x-signature=yJT70ptJthYREqKkTh6Hg4EpuoM%3D" 
+                                 alt="蓝天征程" class="h-8">
+                            <span class="text-xl font-bold">蓝天征程</span>
+                        </div>
+                        <p class="text-gray-400 mt-2">航空减排决策模拟器</p>
+                    </div>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-github text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-twitter text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-linkedin text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                    <p>&copy; 2024 蓝天征程 - 航空减排决策模拟器. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

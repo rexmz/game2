@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝天征程 - 练习模式</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a73e8',
+                        secondary: '#34a853',
+                        warning: '#fbbc04',
+                        danger: '#ea4335',
+                        dark: '#202124',
+                        light: '#f8f9fa'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'pulse-light': 'pulseLight 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        pulseLight: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, #1a73e8, #34a853);
+            }
+            .bg-gradient-primary {
+                background-image: linear-gradient(135deg, #1a73e8, #0d5bba);
+            }
+            .bg-gradient-secondary {
+                background-image: linear-gradient(135deg, #34a853, #2c8e47);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .option-hover {
+                transition: all 0.2s ease;
+            }
+            .option-hover:hover {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light min-h-screen font-sans">
+    <!-- 背景图 -->
+    <div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ae20293e6acd4d6baa0abd78b13e8e38~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692851&x-signature=aLI8UvGPD6uQENsVf2DCPplIhaM%3D" 
+             alt="背景" class="w-full h-full object-cover">
+    </div>
+
+    <!-- 主内容 -->
+    <div class="relative z-10">
+        <!-- 导航栏 -->
+        <nav class="bg-white shadow-md py-4">
+            <div class="container mx-auto px-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <a href="index.html" class="flex items-center space-x-3">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/75511da6c44c48b1aa931b05dfa3beb5~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692828&x-signature=yJT70ptJthYREqKkTh6Hg4EpuoM%3D" 
+                             alt="蓝天征程" class="h-10">
+                        <h1 class="text-2xl font-bold text-primary hidden md:block">蓝天征程</h1>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors">返回首页</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <section class="py-12">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+                    <!-- 标题区 -->
+                    <div class="bg-gradient-primary text-white py-8 px-6">
+                        <h1 class="text-3xl font-bold mb-2">练习模式</h1>
+                        <p class="text-lg opacity-90">完成以下练习题，了解航空减排的基本概念和游戏机制</p>
+                        <div class="mt-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium">进度</span>
+                                <span class="text-sm font-medium"><span id="current-question">1</span>/5</span>
+                            </div>
+                            <div class="w-full bg-white bg-opacity-30 rounded-full h-3">
+                                <div id="progress-bar" class="bg-white h-3 rounded-full transition-all duration-500" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 内容区 -->
+                    <div class="p-6 md:p-8">
+                        <!-- 介绍页 -->
+                        <div id="intro-screen" class="animate-fade-in">
+                            <div class="text-center mb-8">
+                                <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fa fa-graduation-cap text-4xl text-primary"></i>
+                                </div>
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4">欢迎来到练习模式</h2>
+                                <p class="text-gray-600 max-w-2xl mx-auto">
+                                    在开始正式游戏前，我们准备了5个练习题，帮助你了解航空减排的关键概念和游戏机制。
+                                    完成这些练习后，你将能够更好地制定减排策略，应对未来的挑战。
+                                </p>
+                            </div>
+                            
+                            <div class="space-y-6 mb-8">
+                                <div class="flex items-start space-x-4">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fa fa-lightbulb-o text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-lg text-gray-800 mb-1">学习目标</h3>
+                                        <p class="text-gray-600">了解不同减排技术的成本效益和长期影响</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-4">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fa fa-line-chart text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-lg text-gray-800 mb-1">碳市场机制</h3>
+                                        <p class="text-gray-600">掌握碳配额交易和碳抵消项目的基本原理</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-4">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fa fa-balance-scale text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-lg text-gray-800 mb-1">平衡决策</h3>
+                                        <p class="text-gray-600">学习如何在有限预算内平衡短期成本和长期收益</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button id="start-practice" class="bg-primary hover:bg-blue-700 text-white py-3 px-8 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg">
+                                    开始练习
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 问题页面 -->
+                        <div id="question-screen" class="hidden animate-fade-in">
+                            <h2 id="question-title" class="text-2xl font-bold text-gray-800 mb-6"></h2>
+                            <p id="question-description" class="text-gray-600 mb-8"></p>
+                            
+                            <div id="options-container" class="space-y-4 mb-8">
+                                <!-- 选项将通过JS动态生成 -->
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button id="prev-question" class="text-primary hover:text-blue-700 font-medium flex items-center opacity-50 cursor-not-allowed" disabled>
+                                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                                </button>
+                                <button id="next-question" class="bg-primary hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg opacity-50 cursor-not-allowed" disabled>
+                                    下一题 <i class="fa fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 结果反馈页面 -->
+                        <div id="feedback-screen" class="hidden animate-fade-in">
+                            <div id="feedback-correct" class="hidden">
+                                <div class="text-center mb-6">
+                                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <i class="fa fa-check text-3xl text-secondary"></i>
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-secondary mb-2">回答正确！</h3>
+                                </div>
+                            </div>
+                            
+                            <div id="feedback-incorrect" class="hidden">
+                                <div class="text-center mb-6">
+                                    <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <i class="fa fa-times text-3xl text-danger"></i>
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-danger mb-2">回答不正确</h3>
+                                </div>
+                            </div>
+                            
+                            <div id="feedback-explanation" class="bg-gray-50 p-6 rounded-lg mb-8">
+                                <!-- 解释内容将通过JS动态生成 -->
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button id="back-to-question" class="text-primary hover:text-blue-700 font-medium flex items-center">
+                                    <i class="fa fa-arrow-left mr-2"></i> 返回问题
+                                </button>
+                                <button id="continue-feedback" class="bg-primary hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg">
+                                    继续 <i class="fa fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 完成页面 -->
+                        <div id="complete-screen" class="hidden animate-fade-in">
+                            <div class="text-center mb-8">
+                                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fa fa-trophy text-4xl text-secondary"></i>
+                                </div>
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4">练习完成！</h2>
+                                <p class="text-gray-600 max-w-2xl mx-auto">
+                                    恭喜你完成了所有练习！你现在已经了解了航空减排的基本概念和游戏机制，
+                                    准备好开始你的蓝天征程了。
+                                </p>
+                                
+                                <div class="mt-6 p-4 bg-blue-50 rounded-lg inline-block">
+                                    <div class="flex items-center space-x-2 text-primary font-semibold">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-lg mb-8">
+                                <h3 class="font-semibold text-lg text-gray-800 mb-3">练习总结</h3>
+                                <div id="practice-summary" class="space-y-3">
+                                    <!-- 总结内容将通过JS动态生成 -->
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <a href="game.html" id="start-game" class="bg-gradient-primary text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:-translate-y-1 shadow-lg hover:shadow-xl inline-block">
+                                    开始游戏
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 练习题数据
+        const questions = [
+            {
+                id: 1,
+                title: "减排技术投资",
+                description: "你的航空公司有100百万美元预算用于减排技术投资。以下哪种投资组合最能平衡短期成本和长期收益？",
+                options: [
+                    {
+                        text: "全部购买新机型（每架60M，每年减少15千吨排放，持续5年）",
+                        isCorrect: false,
+                        explanation: "虽然新机型的长期减排效果最好，但100M只能购买1架，第一年减排效果有限，且资金使用率低。"
+                    },
+                    {
+                        text: "50%用于新机型，50%用于旧机队改造（每架35M，每年减少8千吨排放，持续5年）",
+                        isCorrect: true,
+                        explanation: "这种组合可以购买1架新机型和1架改造旧机队，第一年即可减排23千吨，且投资分散，降低风险。"
+                    },
+                    {
+                        text: "全部用于可持续航空燃料(SAF)（每1%混合比例3.5M，每年减少3千吨排放）",
+                        isCorrect: false,
+                        explanation: "SAF能立即产生减排效果，但成本较高且每年都需要投入，长期来看不如技术投资经济。"
+                    },
+                    {
+                        text: "全部用于研发未来技术（每年25M，持续投资2年后每年减少30千吨）",
+                        isCorrect: false,
+                        explanation: "研发未来技术长期回报高，但前期投入大且没有立即减排效果，不符合当前减排要求。"
+                    }
+                ],
+                concept: "在航空减排中，需要平衡短期和长期投资。技术投资通常前期成本高，但长期收益稳定；而运营优化如使用SAF则能立即产生效果但需要持续投入。"
+            },
+            {
+                id: 2,
+                title: "碳市场交易",
+                description: "当前碳市场价格为1.0M/千吨，你的公司有额外的50千吨碳配额。同时，你的年度排放量预计将超过配额20千吨。你应该如何操作？",
+                options: [
+                    {
+                        text: "出售全部50千吨配额，然后购买20千吨配额满足需求",
+                        isCorrect: true,
+                        explanation: "出售多余配额获得50M收入，然后花费20M购买所需配额，净收益30M，同时满足合规要求。"
+                    },
+                    {
+                        text: "保留全部50千吨配额，不进行任何交易",
+                        isCorrect: false,
+                        explanation: "虽然保留配额可以满足未来需求，但当前出售多余配额可以获得即时收益，提高资金利用效率。"
+                    },
+                    {
+                        text: "购买额外20千吨配额，满足当前需求",
+                        isCorrect: false,
+                        explanation: "只考虑了当前需求，没有充分利用已有配额资源，错失了出售多余配额的收益机会。"
+                    },
+                    {
+                        text: "出售全部50千吨配额，不购买任何配额",
+                        isCorrect: false,
+                        explanation: "虽然能获得50M收入，但将面临20千吨的超额排放，可能导致高额罚款和声誉损失。"
+                    }
+                ],
+                concept: "碳市场交易是航空减排的重要补充手段。通过灵活买卖碳配额，可以优化资金使用效率，同时满足合规要求。"
+            },
+            {
+                id: 3,
+                title: "运营优化",
+                description: "你的航空公司运营10条主要航线，每条航线每年排放约50千吨CO₂。你有120百万美元预算用于运营优化。以下哪种策略最有效？",
+                options: [
+                    {
+                        text: "为所有航线优化航线与物流（每条12M，每年减少8千吨排放，持续3年）",
+                        isCorrect: false,
+                        explanation: "虽然覆盖所有航线，但总成本120M，3年累计减排240千吨，单位减排成本较高。"
+                    },
+                    {
+                        text: "为5条最繁忙航线优化航线与物流，为5个主要机场实现地勤电气化（每个18M，每年减少6千吨排放，持续5年）",
+                        isCorrect: true,
+                        explanation: "总成本150M，超出预算。但如果预算允许，这种组合能在多个方面产生减排效果，且地勤电气化还有声誉提升。"
+                    },
+                    {
+                        text: "为8条航线优化航线与物流，总成本96M",
+                        isCorrect: true,
+                        explanation: "在预算内，8条航线优化每年减排64千吨，3年累计减排192千吨，同时剩余24M可用于其他减排措施。"
+                    },
+                    {
+                        text: "全部预算用于地勤电气化，为6个机场实现电气化",
+                        isCorrect: false,
+                        explanation: "总成本108M，每年减排36千吨，5年累计减排180千吨，虽然持续时间长，但年度减排效果不如航线优化。"
+                    }
+                ],
+                concept: "运营优化是成本效益较高的减排手段。不同优化措施的减排效果、持续时间和成本各不相同，需要根据具体情况选择最合适的组合。"
+            },
+            {
+                id: 4,
+                title: "碳抵消项目",
+                description: "你的公司需要抵消100千吨碳排放。以下哪种碳抵消策略最有效？",
+                options: [
+                    {
+                        text: "全部购买碳信用（每吨10M，100%抵消排放）",
+                        isCorrect: false,
+                        explanation: "虽然100%抵消排放，但成本高且没有额外收益，不是最经济的选择。"
+                    },
+                    {
+                        text: "投资碳抵消项目（每千吨10M，70%直接抵消排放，30%转化为可交易配额）",
+                        isCorrect: true,
+                        explanation: "投资碳抵消项目不仅能抵消70千吨排放，还能获得30千吨可交易配额，提高资金使用效率，同时提升公司声誉。"
+                    },
+                    {
+                        text: "不进行任何碳抵消，接受罚款",
+                        isCorrect: false,
+                        explanation: "虽然短期内可能节省成本，但会损害公司声誉，且罚款可能高于碳抵消成本。"
+                    },
+                    {
+                        text: "仅抵消50千吨，剩余50千吨接受罚款",
+                        isCorrect: false,
+                        explanation: "这种折中方案既不能完全解决排放问题，又不能避免声誉损失，不是最佳选择。"
+                    }
+                ],
+                concept: "碳抵消项目是减排策略的重要补充。优质的碳抵消项目不仅能抵消部分排放，还能产生可交易的配额，同时提升公司声誉。"
+            },
+            {
+                id: 5,
+                title: "长期战略规划",
+                description: "你的航空公司制定了5年减排目标：累计减少排放1000千吨。第一年你有500百万美元预算。以下哪种长期战略最有可能实现目标？",
+                options: [
+                    {
+                        text: "第一年大量投资SAF（100%混合比例，每年减少300千吨排放）",
+                        isCorrect: false,
+                        explanation: "虽然第一年减排效果显著，但SAF需要每年投入大量资金，后续年份可能因资金不足而无法维持。"
+                    },
+                    {
+                        text: "第一年主要投资长期技术（新机型和旧机队改造），少量投资SAF",
+                        isCorrect: true,
+                        explanation: "技术投资前期成本高但长期收益稳定，配合少量SAF可以平衡短期和长期减排效果，更有可能实现5年目标。"
+                    },
+                    {
+                        text: "第一年全部投资碳市场交易和碳抵消项目",
+                        isCorrect: false,
+                        explanation: "这种策略主要解决短期排放问题，缺乏长期减排能力，难以持续实现5年减排目标。"
+                    },
+                    {
+                        text: "第一年仅进行必要的合规性减排，保留大部分资金",
+                        isCorrect: false,
+                        explanation: "虽然保留了资金，但第一年减排效果有限，增加了后续年份的减排压力，可能无法实现累计目标。"
+                    }
+                ],
+                concept: "长期战略规划需要平衡短期和长期减排效果。技术投资虽然前期成本高，但长期收益稳定；而运营优化和碳市场交易则能提供更灵活的短期减排选择。"
+            }
+        ];
+
+        // 游戏状态
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let correctCount = 0;
+
+        // DOM元素
+        const introScreen = document.getElementById('intro-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const feedbackScreen = document.getElementById('feedback-screen');
+        const completeScreen = document.getElementById('complete-screen');
+        
+        const questionTitle = document.getElementById('question-title');
+        const questionDescription = document.getElementById('question-description');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const feedbackCorrect = document.getElementById('feedback-correct');
+        const feedbackIncorrect = document.getElementById('feedback-incorrect');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        
+        const currentQuestionSpan = document.getElementById('current-question');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const startPracticeBtn = document.getElementById('start-practice');
+        const prevQuestionBtn = document.getElementById('prev-question');
+        const nextQuestionBtn = document.getElementById('next-question');
+        const backToQuestionBtn = document.getElementById('back-to-question');
+        const continueFeedbackBtn = document.getElementById('continue-feedback');
+        const startGameBtn = document.getElementById('start-game');
+        
+        const practiceSummary = document.getElementById('practice-summary');
+
+        // 初始化
+        function init() {
+            startPracticeBtn.addEventListener('click', startPractice);
+            prevQuestionBtn.addEventListener('click', showPreviousQuestion);
+            nextQuestionBtn.addEventListener('click', showNextQuestion);
+            backToQuestionBtn.addEventListener('click', backToQuestion);
+            continueFeedbackBtn.addEventListener('click', continueFeedback);
+            startGameBtn.addEventListener('click', startGame);
+        }
+
+        // 开始练习
+        function startPractice() {
+            introScreen.classList.add('hidden');
+            showQuestion(0);
+        }
+
+        // 显示问题
+        function showQuestion(index) {
+            const question = questions[index];
+            questionTitle.textContent = question.title;
+            questionDescription.textContent = question.description;
+            
+            // 生成选项
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, i) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-hover border border-gray-200 rounded-lg p-4 cursor-pointer transition-colors hover:bg-blue-50';
+                
+                // 如果用户已经回答过这个问题，显示选择状态
+                if (userAnswers[index] !== undefined) {
+                    if (userAnswers[index] === i) {
+                        optionDiv.classList.add('bg-blue-100', 'border-blue-300');
+                    }
+                }
+                
+                optionDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 border-2 border-gray-300 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                            <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                        </div>
+                        <div class="option-text">${option.text}</div>
+                    </div>
+                `;
+                
+                optionDiv.addEventListener('click', () => selectOption(i));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // 更新进度
+            currentQuestionSpan.textContent = index + 1;
+            progressBar.style.width = `${(index + 1) * 20}%`;
+            
+            // 更新按钮状态
+            prevQuestionBtn.disabled = index === 0;
+            prevQuestionBtn.classList.toggle('opacity-50', index === 0);
+            prevQuestionBtn.classList.toggle('cursor-not-allowed', index === 0);
+            
+            if (userAnswers[index] !== undefined) {
+                nextQuestionBtn.disabled = false;
+                nextQuestionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                nextQuestionBtn.disabled = true;
+                nextQuestionBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            
+            questionScreen.classList.remove('hidden');
+            feedbackScreen.classList.add('hidden');
+        }
+
+        // 选择选项
+        function selectOption(optionIndex) {
+            // 记录用户回答
+            userAnswers[currentQuestionIndex] = optionIndex;
+            
+            // 更新选项样式
+            const options = optionsContainer.querySelectorAll('.option-hover');
+            options.forEach((option, i) => {
+                if (i === optionIndex) {
+                    option.classList.add('bg-blue-100', 'border-blue-300');
+                } else {
+                    option.classList.remove('bg-blue-100', 'border-blue-300');
+                }
+            });
+            
+            // 启用下一题按钮
+            nextQuestionBtn.disabled = false;
+            nextQuestionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            // 显示反馈
+            showFeedback(optionIndex);
+        }
+
+        // 显示反馈
+        function showFeedback(optionIndex) {
+            const question = questions[currentQuestionIndex];
+            const isCorrect = question.options[optionIndex].isCorrect;
+            
+            if (isCorrect) {
+                feedbackCorrect.classList.remove('hidden');
+                feedbackIncorrect.classList.add('hidden');
+                if (!userAnswers.hasOwnProperty(currentQuestionIndex + 'checked')) {
+                    correctCount++;
+                    userAnswers[currentQuestionIndex + 'checked'] = true;
+                }
+            } else {
+                feedbackCorrect.classList.add('hidden');
+                feedbackIncorrect.classList.remove('hidden');
+            }
+            
+            feedbackExplanation.innerHTML = `
+                <h4 class="font-semibold text-lg text-gray-800 mb-2">解释</h4>
+                <p class="text-gray-600 mb-4">${question.options[optionIndex].explanation}</p>
+                <h4 class="font-semibold text-lg text-gray-800 mb-2">关键概念</h4>
+                <p class="text-gray-600">${question.concept}</p>
+            `;
+            
+            questionScreen.classList.add('hidden');
+            feedbackScreen.classList.remove('hidden');
+        }
+
+        // 返回问题
+        function backToQuestion() {
+            feedbackScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+        }
+
+        // 继续反馈（进入下一题或完成）
+        function continueFeedback() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                showCompleteScreen();
+            }
+        }
+
+        // 显示上一题
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        // 显示下一题
+        function showNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                showCompleteScreen();
+            }
+        }
+
+        // 显示完成页面
+        function showCompleteScreen() {
+            feedbackScreen.classList.add('hidden');
+            completeScreen.classList.remove('hidden');
+            
+            // 生成练习总结
+            practiceSummary.innerHTML = '';
+            questions.forEach((question, index) => {
+                const isCorrect = question.options[userAnswers[index]].isCorrect;
+                const summaryItem = document.createElement('div');
+                summaryItem.className = `flex items-center p-3 rounded-lg ${isCorrect ? 'bg-green-50' : 'bg-red-50'}`;
+                
+                summaryItem.innerHTML = `
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0 ${isCorrect ? 'bg-green-100 text-secondary' : 'bg-red-100 text-danger'}">
+                        <i class="fa ${isCorrect ? 'fa-check' : 'fa-times'}"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium ${isCorrect ? 'text-secondary' : 'text-danger'}">${question.title}</div>
+                        <div class="text-sm text-gray-600">${isCorrect ? '回答正确' : '回答不正确'}</div>
+                    </div>
+                `;
+                
+                practiceSummary.appendChild(summaryItem);
+            });
+            
+            // 保存练习完成状态到localStorage
+            localStorage.setItem('practiceCompleted', 'true');
+            localStorage.setItem('practiceScore', correctCount);
+        }
+
+        // 开始游戏
+        function startGame() {
+            window.location.href = 'game.html';
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

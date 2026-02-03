@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝天征程 - 航空减排决策模拟器</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a73e8',
+                        secondary: '#34a853',
+                        warning: '#fbbc04',
+                        danger: '#ea4335',
+                        dark: '#202124',
+                        light: '#f8f9fa'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'pulse-light': 'pulseLight 2s infinite',
+                        'scale-in': 'scaleIn 0.3s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        pulseLight: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, #1a73e8, #34a853);
+            }
+            .bg-gradient-primary {
+                background-image: linear-gradient(135deg, #1a73e8, #0d5bba);
+            }
+            .bg-gradient-secondary {
+                background-image: linear-gradient(135deg, #34a853, #2c8e47);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .option-hover {
+                transition: all 0.2s ease;
+            }
+            .option-hover:hover {
+                transform: translateX(5px);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light min-h-screen font-sans">
+    <!-- 背景图 -->
+    <div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ae20293e6acd4d6baa0abd78b13e8e38~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692851&x-signature=aLI8UvGPD6uQENsVf2DCPplIhaM%3D" 
+             alt="背景" class="w-full h-full object-cover">
+    </div>
+
+    <!-- 主内容 -->
+    <div class="relative z-10">
+        <!-- 导航栏 -->
+        <nav class="bg-white shadow-md py-4">
+            <div class="container mx-auto px-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <a href="index.html" class="flex items-center space-x-3">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/75511da6c44c48b1aa931b05dfa3beb5~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026020314395455B0CB78BC325E471F92&rrcfp=f06b921b&x-expires=1772692828&x-signature=yJT70ptJthYREqKkTh6Hg4EpuoM%3D" 
+                             alt="蓝天征程" class="h-10">
+                        <h1 class="text-2xl font-bold text-primary hidden md:block">蓝天征程</h1>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="help-btn" class="text-gray-600 hover:text-primary transition-colors flex items-center">
+                        <i class="fa fa-question-circle mr-1"></i> 帮助
+                    </button>
+                    <button id="reset-btn" class="text-gray-600 hover:text-primary transition-colors flex items-center">
+                        <i class="fa fa-refresh mr-1"></i> 重新开始
+                    </button>
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors">返回首页</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 游戏容器 -->
+        <div class="container mx-auto px-4 py-8">
+            <!-- 年份进度 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-6 animate-fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">五年规划进度 (2024-2028)</h2>
+                        <p class="text-gray-600">当前年份: <span id="current-year" class="font-semibold">2024</span></p>
+                    </div>
+                    <div class="w-full md:w-1/2 mt-4 md:mt-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">进度</span>
+                            <span class="text-sm font-medium"><span id="year-progress-text">1/5</span></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div id="year-progress-bar" class="bg-gradient-primary h-4 rounded-full transition-all duration-500" style="width: 20%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新闻通知 -->
+            <div id="news-ticker" class="bg-yellow-50 border-l-4 border-warning rounded-lg p-4 mb-6 animate-fade-in">
+                <div class="flex items-start">
+                    <div class="text-warning mr-3 mt-1">
+                        <i class="fa fa-bullhorn text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">行业新闻</h3>
+                        <p class="text-gray-700">国际航空碳抵消和减排计划(CORSIA)宣布扩大适用范围，更多航空公司需参与减排。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主要游戏区域 -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- 左侧仪表板 -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- KPI卡片 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 animate-fade-in" style="animation-delay: 0.1s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">关键指标</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+                                <span class="text-gray-600">可用资金</span>
+                                <span id="current-funds" class="text-xl font-bold text-primary">$500M</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+                                <span class="text-gray-600">年度排放量</span>
+                                <span id="current-emissions" class="text-xl font-bold text-danger">480千吨</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+                                <span class="text-gray-600">碳市场配额</span>
+                                <span id="carbon-allowances" class="text-xl font-bold text-primary">200</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">公司声誉</span>
+                                <div class="flex items-center">
+                                    <div class="w-24 h-3 bg-gray-200 rounded-full mr-2">
+                                        <div id="reputation-bar" class="bg-secondary h-3 rounded-full" style="width: 75%"></div>
+                                    </div>
+                                    <span id="company-reputation" class="font-bold text-secondary">75%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 目标信息 -->
+                    <div class="bg-green-50 rounded-xl shadow-md p-6 animate-fade-in" style="animation-delay: 0.2s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">五年目标</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">累计减排目标:</span>
+                                <span class="font-semibold">1000千吨</span>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">已累计减排:</span>
+                                <span id="cumulative-reduction" class="font-semibold">0千吨</span>
+                            </div>
+                            
+                            <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                                <div id="target-progress-bar" class="bg-secondary h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            
+                            <div class="mt-4 text-sm text-gray-600">
+                                <p><strong>基准情景:</strong> 每年480千吨，五年共2400千吨</p>
+                                <p><strong>未完成惩罚:</strong> 每少减排1千吨罚款$3M</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 策略提示 -->
+                    <div class="bg-blue-50 rounded-xl shadow-md p-6 animate-fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">策略提示</h3>
+                        
+                        <div id="strategy-tip" class="text-gray-600">
+                            <p>平衡短期和长期投资是成功的关键。长期技术投资虽然前期成本高，但能持续产生减排效益。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 年度历史 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 animate-fade-in" style="animation-delay: 0.4s;">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">年度历史</h3>
+                        
+                        <div id="year-history-content" class="text-gray-600">
+                            <p>尚未有历史记录</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧决策区域 -->
+                <div class="lg:col-span-3 space-y-6">
+                    <!-- 决策卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 机队与技术投资 -->
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden animate-fade-in" style="animation-delay: 0.1s;">
+                            <div class="bg-gradient-primary text-white p-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xl font-bold">机队与技术投资</h3>
+                                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded text-sm">长期收益</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 max-h-[600px] overflow-y-auto">
+                                <!-- 购买新机型 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="tech-option-0">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">购买新机型</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 0, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="tech-quantity-0">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 0, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">引进燃油效率高的大型客机，减少单位排放</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 单价: $60M</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 每架每年减少15千吨排放，持续5年</p>
+                                        <p class="text-primary"><i class="fa fa-line-chart mr-1"></i> 每架每年节省$5M运营成本</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 旧机队改造 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="tech-option-1">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">旧机队改造</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 1, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="tech-quantity-1">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 1, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">为现有飞机加装翼梢小翼和升级发动机</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 单价: $35M</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 每架每年减少8千吨排放，持续5年</p>
+                                        <p class="text-primary"><i class="fa fa-line-chart mr-1"></i> 每架每年节省$2M运营成本</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 研发未来技术 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 cursor-pointer transition-colors hover:bg-blue-50" id="tech-option-2">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">研发未来技术</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 2, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="tech-quantity-2">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('tech', 2, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">投资电动/氢能飞机研发，长期回报高但有风险</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 投资额: $25M (每年)</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 持续投资2年后每年减少30千吨</p>
+                                        <p class="text-primary"><i class="fa fa-star mr-1"></i> +5%声誉</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 运营与燃料策略 -->
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden animate-fade-in" style="animation-delay: 0.2s;">
+                            <div class="bg-gradient-primary text-white p-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xl font-bold">运营与燃料策略</h3>
+                                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded text-sm">中期收益</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 max-h-[600px] overflow-y-auto">
+                                <!-- 使用可持续航空燃料 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="ops-option-0">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">使用可持续航空燃料(SAF)</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="number" class="quantity-input w-16 h-8 border border-gray-300 rounded text-center text-sm" id="ops-input-0" min="0" max="100" value="0" onchange="updateInputValue('ops', 0)">
+                                            <span class="text-sm">%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">购买混合SAF，立即减少碳排放</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 成本: 每1%混合比例 $3.5M (每年)</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 每1%减少3千吨排放/年</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 优化航线与物流 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="ops-option-1">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">优化航线与物流</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('ops', 1, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="ops-quantity-1">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('ops', 1, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">采用智能路径规划和货物负载优化</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 单价: $12M (每条航线，持续3年)</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 每条航线每年减少8千吨排放</p>
+                                        <p class="text-primary"><i class="fa fa-line-chart mr-1"></i> 每条航线每年节省$1.5M成本</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 地勤电气化 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 cursor-pointer transition-colors hover:bg-blue-50" id="ops-option-2">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">地勤电气化</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('ops', 2, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="ops-quantity-2">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('ops', 2, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">将地勤车辆全部更换为电动车辆</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 单价: $18M (每个机场，持续5年)</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 每个机场每年减少6千吨排放</p>
+                                        <p class="text-primary"><i class="fa fa-line-chart mr-1"></i> 每个机场每年节省$2M成本</p>
+                                        <p class="text-primary"><i class="fa fa-star mr-1"></i> +2%声誉</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 碳市场交易 -->
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden animate-fade-in" style="animation-delay: 0.3s;">
+                            <div class="bg-gradient-primary text-white p-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xl font-bold">碳市场交易</h3>
+                                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded text-sm">短期解决方案</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 max-h-[600px] overflow-y-auto">
+                                <!-- 市场价格信息 -->
+                                <div class="bg-green-50 p-3 rounded-lg mb-4">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm font-medium text-gray-700">当前市场价格区间:</span>
+                                        <span id="carbon-price-range" class="font-semibold text-primary">0.80 - 1.20 M/千吨</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 购买额外配额 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="carbon-option-0">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">购买额外配额</h4>
+                                        <div class="flex items-center space-x-1">
+                                            <input type="number" class="quantity-input w-16 h-8 border border-gray-300 rounded text-center text-sm" id="carbon-input-0" min="0" max="200" value="0" onchange="updateCarbonTrade('buy')">
+                                            <span class="text-sm">千吨</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="text-sm text-gray-600">@</span>
+                                        <input type="number" class="price-input w-16 h-8 border border-gray-300 rounded text-center text-sm" id="carbon-price-0" step="0.01" min="0.80" max="1.20" placeholder="价格" onchange="updateCarbonTrade('buy')">
+                                        <span class="text-sm">M</span>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">从碳市场购买排放配额以满足合规要求</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger" id="carbon-cost-0"><i class="fa fa-money mr-1"></i> 成本: $0.00M</p>
+                                        <p class="text-secondary"><i class="fa fa-star-half-o mr-1"></i> -0.5%声誉(每10千吨)</p>
+                                    </div>
+                                    <div id="carbon-price-warning-0" class="price-warning text-danger text-xs mt-1 hidden">
+                                        价格超出允许范围!
+                                    </div>
+                                </div>
+                                
+                                <!-- 出售多余配额 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 mb-4 cursor-pointer transition-colors hover:bg-blue-50" id="carbon-option-1">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">出售多余配额</h4>
+                                        <div class="flex items-center space-x-1">
+                                            <input type="number" class="quantity-input w-16 h-8 border border-gray-300 rounded text-center text-sm" id="carbon-input-1" min="0" max="200" value="0" onchange="updateCarbonTrade('sell')">
+                                            <span class="text-sm">千吨</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="text-sm text-gray-600">@</span>
+                                        <input type="number" class="price-input w-16 h-8 border border-gray-300 rounded text-center text-sm" id="carbon-price-1" step="0.01" min="0.80" max="1.20" placeholder="价格" onchange="updateCarbonTrade('sell')">
+                                        <span class="text-sm">M</span>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">如果减排成功，出售多余的配额获利</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-primary" id="carbon-cost-1"><i class="fa fa-money mr-1"></i> 收益: $0.00M</p>
+                                    </div>
+                                    <div id="carbon-price-warning-1" class="price-warning text-danger text-xs mt-1 hidden">
+                                        价格超出允许范围!
+                                    </div>
+                                </div>
+                                
+                                <!-- 投资碳抵消项目 -->
+                                <div class="option-hover border border-gray-200 rounded-lg p-4 cursor-pointer transition-colors hover:bg-blue-50" id="carbon-option-2">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h4 class="font-semibold text-gray-800">投资碳抵消项目</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('carbon', 2, -1)">
+                                                <i class="fa fa-minus text-xs"></i>
+                                            </button>
+                                            <span class="quantity-display w-8 text-center font-semibold" id="carbon-quantity-2">0</span>
+                                            <button class="quantity-btn w-7 h-7 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors" onclick="changeQuantity('carbon', 2, 1)">
+                                                <i class="fa fa-plus text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-600 mb-2">资助林业或可再生能源项目来抵消排放</p>
+                                    <div class="space-y-1 text-sm">
+                                        <p class="text-danger"><i class="fa fa-money mr-1"></i> 单价: $10M (每千吨)</p>
+                                        <p class="text-secondary"><i class="fa fa-leaf mr-1"></i> 70%直接抵消排放，30%转化为可交易配额</p>
+                                        <p class="text-primary"><i class="fa fa-star mr-1"></i> +1.5%声誉(每5千吨)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 决策总结 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 animate-fade-in" style="animation-delay: 0.4s;">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">本年决策总结</h3>
+                            <span id="selected-count" class="bg-blue-100 text-primary px-3 py-1 rounded-full text-sm font-medium">已选项目: 0</span>
+                        </div>
+                        
+                        <div id="selected-options" class="border border-gray-200 rounded-lg p-4 mb-6 min-h-[100px]">
+                            <p class="text-gray-500 text-center">尚未做出决策</p>
+                        </div>
+                        
+                        <!-- 成本预览 -->
+                        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                            <h4 class="font-semibold text-gray-800 mb-3">财务预览</h4>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-gray-600">预计年度总成本:</span>
+                                        <span id="total-cost" class="font-semibold text-danger">$0M</span>
+                                    </div>
+                                    
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-gray-600">预计年度节省:</span>
+                                        <span id="total-savings" class="font-semibold text-primary">$0M</span>
+                                    </div>
+                                    
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">预计净成本:</span>
+                                        <span id="net-cost" class="font-semibold">$0M</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-gray-600">预计年度减排:</span>
+                                        <span id="total-reduction" class="font-semibold text-secondary">0千吨</span>
+                                    </div>
+                                    
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-gray-600">预计配额变化:</span>
+                                        <span id="total-allowance" class="font-semibold">0</span>
+                                    </div>
+                                    
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">声誉影响:</span>
+                                        <span id="reputation-impact" class="font-semibold">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="budget-warning" class="budget-warning text-danger mt-4 p-3 bg-red-50 rounded-lg hidden">
+                                <div class="flex items-center">
+                                    <i class="fa fa-exclamation-triangle mr-2"></i>
+                                    <span>警告: 决策净成本超过可用资金!</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button id="next-year-btn" class="bg-gradient-primary text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:-translate-y-1 shadow-lg hover:shadow-xl opacity-50 cursor-not-allowed" disabled>
+                                进入下一年 <i class="fa fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 事件弹窗 -->
+    <div id="event-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 animate-scale-in">
+            <div class="bg-warning text-white p-4 rounded-t-xl">
+                <h3 id="event-title" class="text-xl font-bold">新闻事件</h3>
+            </div>
+            
+            <div class="p-6">
+                <p id="event-description" class="text-gray-700 mb-6">事件描述将显示在这里</p>
+                
+                <div class="text-center">
+                    <button id="close-event-btn" class="bg-primary hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg">
+                        继续
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 年度报告弹窗 -->
+    <div id="report-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-5xl w-full mx-4 animate-scale-in max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-primary text-white p-4 rounded-t-xl">
+                <h3 id="report-title" class="text-xl font-bold">年度报告</h3>
+            </div>
+            
+            <div class="p-6">
+                <div id="report-content">
+                    <!-- 报告内容将通过JS动态生成 -->
+                </div>
+                
+                <div class="text-center mt-6">
+                    <button id="close-report-btn" class="bg-primary hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg">
+                        继续
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 帮助弹窗 -->
+    <div id="help-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full mx-4 animate-scale-in">
+            <div class="bg-gradient-primary text-white p-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">游戏帮助</h3>
+                <button id="close-help-btn" class="text-white hover:text-gray-200 transition-colors">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">游戏目标</h4>
+                        <p class="text-gray-600">在5年时间内（2024-2028），通过战略决策，累计减少1000千吨碳排放，同时保持财务健康和公司声誉。</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">决策领域</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li><strong>机队与技术投资：</strong>长期投资，如购买新机型、改造旧机队和研发未来技术。</li>
+                            <li><strong>运营与燃料策略：</strong>中期策略，如使用可持续航空燃料、优化航线和地勤电气化。</li>
+                            <li><strong>碳市场交易：</strong>短期解决方案，如购买/出售配额和投资碳抵消项目。</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">关键指标</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li><strong>可用资金：</strong>用于投资减排措施的预算。</li>
+                            <li><strong>年度排放量：</strong>公司每年的碳排放量。</li>
+                            <li><strong>碳市场配额：</strong>允许排放的碳量，可在市场上交易。</li>
+                            <li><strong>公司声誉：</strong>影响公司长期发展和市场地位。</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">游戏流程</h4>
+                        <ol class="list-decimal pl-5 space-y-2 text-gray-600">
+                            <li>每年制定减排决策，平衡成本、减排效果和声誉影响。</li>
+                            <li>查看年度报告，了解决策效果。</li>
+                            <li>应对随机事件，调整战略。</li>
+                            <li>五年规划结束后，评估整体表现。</li>
+                        </ol>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">提示</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li>平衡短期和长期投资是成功的关键。</li>
+                            <li>关注碳市场价格波动，把握交易时机。</li>
+                            <li>投资研发未来技术可能带来长期收益。</li>
+                            <li>注意资金管理，避免预算超支。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            year: 2024,
+            funds: 500,
+            emissions: 480, // 当前年度排放量
+            allowances: 200, // 碳配额
+            reputation: 75,
+            selectedOptions: {
+                tech: [0, 0, 0],
+                ops: [0, 0, 0],
+                carbon: [0, 0, 0]
+            },
+            carbonPrices: [0, 0], // 购买和出售碳配额的价格
+            yearProgress: 0,
+            history: [],
+            baseEmissions: 480, // 基准年度排放量
+            targetCumulativeReduction: 1000, // 五年累计减排目标
+            penaltyPerTon: 3, // 每千吨未完成减排的罚款(百万美元)
+            cumulativeReduction: 0, // 累计减排量
+            baselineCumulative: 0, // 基准情景累计排放量
+            activeInvestments: [], // 活跃的长期投资项目
+            yearSummaries: [], // 每年决策和结果的详细记录
+            carbonPriceRange: { min: 0.80, max: 1.20 }, // 碳价格范围
+            futureTechInvested: 0, // 未来技术投资年数
+            newsTicker: [
+                "国际航空碳抵消和减排计划(CORSIA)宣布扩大适用范围，更多航空公司需参与减排。",
+                "研究表明，航空业碳排放占全球碳排放的2.5%，预计到2050年将增长至3%。",
+                "多家航空公司承诺到2050年实现碳中和，行业竞争加剧。",
+                "新型可持续航空燃料(SAF)技术取得突破，成本有望降低30%。",
+                "碳市场价格波动加剧，投资者需谨慎应对。"
+            ],
+            strategyTips: [
+                "平衡短期和长期投资是成功的关键。长期技术投资虽然前期成本高，但能持续产生减排效益。",
+                "关注碳市场价格波动，在价格低时购买配额，价格高时出售多余配额。",
+                "投资研发未来技术可能带来长期收益，但需要持续投入。",
+                "地勤电气化不仅能减少排放，还能提升公司声誉，是不错的投资选择。",
+                "可持续航空燃料(SAF)能立即产生减排效果，但成本较高，适合短期需求。"
+            ]
+        };
+        
+        // 决策选项数据
+        const optionsData = {
+            tech: [
+                { 
+                    name: "购买新机型", 
+                    unitCost: 60,
+                    annualEmissionReduction: 15, // 每年减排量
+                    annualSavings: 5, // 每年节省的运营成本
+                    duration: 5, // 持续年限
+                    maxQuantity: 5,
+                    reputationImpact: 0,
+                    type: "longTerm"
+                },
+                { 
+                    name: "旧机队改造", 
+                    unitCost: 35,
+                    annualEmissionReduction: 8,
+                    annualSavings: 2, // 每年节省的运营成本
+                    duration: 5,
+                    maxQuantity: 8,
+                    reputationImpact: 0,
+                    type: "longTerm"
+                },
+                { 
+                    name: "研发未来技术", 
+                    unitCost: 25,
+                    annualEmissionReduction: 0, 
+                    maxQuantity: 3, // 允许最多投资3个单位
+                    reputationImpact: 5, 
+                    futureBenefit: true,
+                    type: "futureTech"
+                }
+            ],
+            ops: [
+                { 
+                    name: "使用可持续航空燃料(SAF)", 
+                    unitCost: 3.5,
+                    annualEmissionReduction: 3, // 每1%的减排量
+                    maxQuantity: 100, // 百分比
+                    isPercentage: true,
+                    reputationImpact: 0,
+                    type: "annual"
+                },
+                { 
+                    name: "优化航线与物流", 
+                    unitCost: 12,
+                    annualEmissionReduction: 8, 
+                    annualSavings: 1.5, // 每年节省的运营成本
+                    maxQuantity: 10,
+                    reputationImpact: 0,
+                    type: "annual",
+                    duration: 3
+                },
+                { 
+                    name: "地勤电气化", 
+                    unitCost: 18,
+                    annualEmissionReduction: 6, 
+                    annualSavings: 2, // 每年节省的能源成本
+                    maxQuantity: 5,
+                    reputationImpact: 2,
+                    type: "annual",
+                    duration: 5
+                }
+            ],
+            carbon: [
+                { 
+                    name: "购买额外配额", 
+                    unitCost: 0, // 动态计算
+                    unitAllowanceImpact: 1, 
+                    maxQuantity: 200,
+                    reputationImpact: -0.5,
+                    type: "market"
+                },
+                { 
+                    name: "出售多余配额", 
+                    unitCost: 0, // 动态计算（负值表示收益）
+                    unitAllowanceImpact: -1, 
+                    maxQuantity: 200,
+                    reputationImpact: 0,
+                    type: "market"
+                },
+                { 
+                    name: "投资碳抵消项目", 
+                    unitCost: 10, // 单价10M
+                    unitEmissionOffset: 0.7, // 70%直接抵消排放
+                    unitAllowanceImpact: 0.3, // 30%转化为配额
+                    maxQuantity: 10, // 最大数量
+                    reputationImpact: 1.5,
+                    type: "offset"
+                }
+            ]
+        };
+        
+        // 随机事件池
+        const events = [
+            {
+                title: "政策变化",
+                description: "政府提高了碳排放税，所有航空公司的合规成本增加了20%。",
+                effect: () => {
+                    // 碳市场价格上涨
+                    const increase = 0.2;
+                    gameState.carbonPriceRange.min = parseFloat((gameState.carbonPriceRange.min * (1 + increase)).toFixed(2));
+                    gameState.carbonPriceRange.max = parseFloat((gameState.carbonPriceRange.max * (1 + increase)).toFixed(2));
+                    updateCarbonPriceRange();
+                    return "碳市场价格上涨了20%!";
+                }
+            },
+            {
+                title: "技术突破",
+                description: "你们研发的氢能飞机技术取得重大突破，未来减排前景看好!",
+                effect: () => {
+                    gameState.reputation += 10;
+                    return "公司声誉提升!";
+                }
+            },
+            {
+                title: "油价波动",
+                description: "全球原油价格大幅上涨，传统航空燃油成本增加，但使SAF更具竞争力。",
+                effect: () => {
+                    optionsData.ops[0].unitCost = 3.2;
+                    return "SAF变得更具成本效益!";
+                }
+            },
+            {
+                title: "公众压力",
+                description: "环保组织发起针对航空业排放的抗议活动，公众对航空公司的环境表现更加关注。",
+                effect: () => {
+                    gameState.reputation -= 8;
+                    return "公司声誉受到影响!";
+                }
+            },
+            {
+                title: "补贴政策",
+                description: "政府推出绿色航空补贴计划，减排技术投资成本降低15%。",
+                effect: () => {
+                    optionsData.tech[0].unitCost = 51;
+                    optionsData.tech[1].unitCost = 30;
+                    optionsData.tech[2].unitCost = 21;
+                    return "减排技术成本降低!";
+                }
+            },
+            {
+                title: "碳价上涨",
+                description: "碳市场价格大幅上涨，购买配额成本增加，但出售配额收益也增加。",
+                effect: () => {
+                    const increase = 0.3;
+                    gameState.carbonPriceRange.min = parseFloat((gameState.carbonPriceRange.min * (1 + increase)).toFixed(2));
+                    gameState.carbonPriceRange.max = parseFloat((gameState.carbonPriceRange.max * (1 + increase)).toFixed(2));
+                    updateCarbonPriceRange();
+                    return "碳市场价格上涨30%!";
+                }
+            },
+            {
+                title: "经济衰退",
+                description: "全球经济不景气导致航空需求下降，碳排放配额需求减少。",
+                effect: () => {
+                    const decrease = 0.25;
+                    gameState.carbonPriceRange.min = parseFloat((gameState.carbonPriceRange.min * (1 - decrease)).toFixed(2));
+                    gameState.carbonPriceRange.max = parseFloat((gameState.carbonPriceRange.max * (1 - decrease)).toFixed(2));
+                    updateCarbonPriceRange();
+                    return "碳市场价格下跌25%!";
+                }
+            }
+        ];
+        
+        // DOM元素
+        const nextYearBtn = document.getElementById('next-year-btn');
+        const eventModal = document.getElementById('event-modal');
+        const reportModal = document.getElementById('report-modal');
+        const helpModal = document.getElementById('help-modal');
+        const closeEventBtn = document.getElementById('close-event-btn');
+        const closeReportBtn = document.getElementById('close-report-btn');
+        const closeHelpBtn = document.getElementById('close-help-btn');
+        const helpBtn = document.getElementById('help-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const newsTicker = document.getElementById('news-ticker');
+        const strategyTip = document.getElementById('strategy-tip');
+        
+        // 更新碳价格范围显示
+        function updateCarbonPriceRange() {
+            document.getElementById('carbon-price-range').textContent = 
+                `${gameState.carbonPriceRange.min} - ${gameState.carbonPriceRange.max}`;
+            
+            // 更新价格输入框的限制
+            document.getElementById('carbon-price-0').min = gameState.carbonPriceRange.min;
+            document.getElementById('carbon-price-0').max = gameState.carbonPriceRange.max;
+            document.getElementById('carbon-price-1').min = gameState.carbonPriceRange.min;
+            document.getElementById('carbon-price-1').max = gameState.carbonPriceRange.max;
+        }
+        
+        // 更新碳交易计算
+        function updateCarbonTrade(type) {
+            const index = type === 'buy' ? 0 : 1;
+            const quantity = parseInt(document.getElementById(`carbon-input-${index}`).value) || 0;
+            const priceInput = document.getElementById(`carbon-price-${index}`);
+            const price = parseFloat(priceInput.value) || 0;
+            
+            // 检查价格是否在允许范围内
+            const priceWarning = document.getElementById(`carbon-price-warning-${index}`);
+            if (price && (price < gameState.carbonPriceRange.min || price > gameState.carbonPriceRange.max)) {
+                priceWarning.style.display = 'block';
+            } else {
+                priceWarning.style.display = 'none';
+            }
+            
+            // 计算总成本/收益
+            const total = type === 'buy' ? quantity * price : -quantity * price;
+            
+            // 更新显示
+            document.getElementById(`carbon-cost-${index}`).textContent = 
+                type === 'buy' ? `<i class="fa fa-money mr-1"></i> 成本: $${total.toFixed(2)}M` : `<i class="fa fa-money mr-1"></i> 收益: $${(-total).toFixed(2)}M`;
+            
+            // 更新游戏状态
+            gameState.carbonPrices[index] = price;
+            gameState.selectedOptions.carbon[index] = quantity;
+            optionsData.carbon[index].unitCost = type === 'buy' ? price : -price;
+            
+            // 更新总成本预览
+            updateCostPreview();
+        }
+        
+        // 初始化游戏界面
+        function updateUI() {
+            document.getElementById('current-year').textContent = gameState.year;
+            document.getElementById('current-funds').textContent = `$${gameState.funds}M`;
+            document.getElementById('current-emissions').textContent = `${gameState.emissions}千吨`;
+            document.getElementById('carbon-allowances').textContent = gameState.allowances;
+            document.getElementById('company-reputation').textContent = `${gameState.reputation}%`;
+            document.getElementById('reputation-bar').style.width = `${gameState.reputation}%`;
+            
+            // 更新累计减排
+            document.getElementById('cumulative-reduction').textContent = `${gameState.cumulativeReduction.toFixed(0)}千吨`;
+            const targetProgress = (gameState.cumulativeReduction / gameState.targetCumulativeReduction) * 100;
+            document.getElementById('target-progress-bar').style.width = `${Math.min(100, targetProgress)}%`;
+            
+            // 更新碳市场价格显示
+            updateCarbonPriceRange();
+            
+            // 更新进度条
+            const yearProgress = ((gameState.year - 2024) / 5) * 100;
+            document.getElementById('year-progress-bar').style.width = `${yearProgress}%`;
+            document.getElementById('year-progress-text').textContent = `${gameState.year - 2023}/5`;
+            
+            // 更新已选选项计数和显示
+            updateSelectedOptions();
+            
+            // 更新成本预览
+            updateCostPreview();
+            
+            // 更新按钮状态
+            updateNextButton();
+            
+            // 更新历史记录
+            updateYearHistory();
+            
+            // 随机更新新闻和提示
+            if (gameState.year > 2024) {
+                updateNewsTicker();
+                updateStrategyTip();
+            }
+        }
+        
+        // 更新年度历史记录
+        function updateYearHistory() {
+            const historyContent = document.getElementById('year-history-content');
+            
+            if (gameState.yearSummaries.length === 0) {
+                historyContent.innerHTML = '<p class="text-gray-500">尚未有历史记录</p>';
+                return;
+            }
+            
+            let html = '';
+            gameState.yearSummaries.forEach((summary, index) => {
+                html += `
+                    <div class="bg-gray-50 p-3 rounded-lg mb-2">
+                        <div class="font-semibold text-primary">${summary.year}年</div>
+                        <div class="text-sm text-gray-600 mt-1">
+                            <div class="flex justify-between">
+                                <span>资金:</span>
+                                <span class="${summary.fundsChange < 0 ? 'text-danger' : 'text-primary'}">${summary.fundsChange < 0 ? '-' : '+'}$${Math.abs(summary.fundsChange).toFixed(1)}M</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>排放:</span>
+                                <span class="${summary.emissionChange > 0 ? 'text-danger' : 'text-secondary'}">${summary.emissionChange > 0 ? '+' : ''}${summary.emissionChange}千吨</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>减排:</span>
+                                <span class="text-secondary">${summary.annualReduction}千吨</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyContent.innerHTML = html;
+        }
+        
+        // 更新新闻
+        function updateNewsTicker() {
+            const randomIndex = Math.floor(Math.random() * gameState.newsTicker.length);
+            newsTicker.querySelector('p').textContent = gameState.newsTicker[randomIndex];
+        }
+        
+        // 更新策略提示
+        function updateStrategyTip() {
+            const randomIndex = Math.floor(Math.random() * gameState.strategyTips.length);
+            strategyTip.querySelector('p').textContent = gameState.strategyTips[randomIndex];
+        }
+        
+        // 更改选项数量（用于按钮控制的选项）
+        function changeQuantity(category, index, delta) {
+            const currentQuantity = gameState.selectedOptions[category][index];
+            const optionData = optionsData[category][index];
+            let newQuantity = currentQuantity + delta;
+            
+            // 确保数量在合理范围内
+            if (newQuantity < 0) newQuantity = 0;
+            if (newQuantity > optionData.maxQuantity) newQuantity = optionData.maxQuantity;
+            
+            // 更新数量
+            gameState.selectedOptions[category][index] = newQuantity;
+            
+            // 更新显示
+            const quantityDisplay = document.getElementById(`${category}-quantity-${index}`);
+            if (quantityDisplay) {
+                quantityDisplay.textContent = newQuantity;
+            }
+            
+            // 更新UI
+            updateSelectedOptions();
+            updateCostPreview();
+            updateNextButton();
+        }
+        
+        // 更新输入框的值（用于SAF选项）
+        function updateInputValue(category, index) {
+            const inputElement = document.getElementById(`${category}-input-${index}`);
+            let newQuantity = parseInt(inputElement.value) || 0;
+            const optionData = optionsData[category][index];
+            
+            // 确保数量在合理范围内
+            if (newQuantity < 0) newQuantity = 0;
+            if (newQuantity > optionData.maxQuantity) newQuantity = optionData.maxQuantity;
+            
+            // 更新输入框的值
+            inputElement.value = newQuantity;
+            
+            // 更新游戏状态
+            gameState.selectedOptions[category][index] = newQuantity;
+            
+            // 更新UI
+            updateSelectedOptions();
+            updateCostPreview();
+            updateNextButton();
+        }
+        
+        // 更新成本预览
+        function updateCostPreview() {
+            let totalCost = 0;
+            let totalSavings = 0;
+            let annualReduction = 0;
+            let allowanceImpact = 0;
+            let reputationImpact = 0;
+            
+            // 计算技术选项
+            for (let i = 0; i < optionsData.tech.length; i++) {
+                const quantity = gameState.selectedOptions.tech[i];
+                const option = optionsData.tech[i];
+                totalCost += quantity * option.unitCost;
+                
+                if (option.futureBenefit) {
+                    // 未来技术需要特殊处理
+                    if (gameState.futureTechInvested >= 2) {
+                        annualReduction += 30 * quantity; // 每年减少30千吨乘以投资数量
+                    }
+                } else {
+                    annualReduction += quantity * option.annualEmissionReduction;
+                    totalSavings += quantity * (option.annualSavings || 0);
+                }
+                
+                reputationImpact += quantity * option.reputationImpact;
+            }
+            
+            // 计算运营选项
+            for (let i = 0; i < optionsData.ops.length; i++) {
+                const quantity = gameState.selectedOptions.ops[i];
+                const option = optionsData.ops[i];
+                
+                if (i === 0) {
+                    // SAF选项（百分比）
+                    totalCost += quantity * option.unitCost;
+                    annualReduction += quantity * option.annualEmissionReduction;
+                } else {
+                    // 其他运营选项
+                    totalCost += quantity * option.unitCost;
+                    annualReduction += quantity * option.annualEmissionReduction;
+                    totalSavings += quantity * (option.annualSavings || 0);
+                }
+                
+                reputationImpact += quantity * option.reputationImpact;
+            }
+            
+            // 计算碳市场选项
+            for (let i = 0; i < optionsData.carbon.length; i++) {
+                const quantity = gameState.selectedOptions.carbon[i];
+                const option = optionsData.carbon[i];
+                
+                if (i === 2) {
+                    // 碳抵消项目
+                    totalCost += quantity * option.unitCost;
+                    annualReduction += quantity * option.unitEmissionOffset;
+                    allowanceImpact += quantity * option.unitAllowanceImpact;
+                } else {
+                    // 购买或出售配额
+                    totalCost += quantity * option.unitCost;
+                    
+                    if (option.unitAllowanceImpact) {
+                        allowanceImpact += quantity * option.unitAllowanceImpact;
+                    }
+                }
+                
+                if (i === 0) {
+                    // 购买配额的声誉影响（每10千吨-0.5%）
+                    reputationImpact += (quantity / 10) * option.reputationImpact;
+                } else if (i === 2) {
+                    // 碳抵消项目的声誉影响（每5千吨+1.5%）
+                    reputationImpact += (quantity / 5) * option.reputationImpact;
+                }
+            }
+            
+            // 计算活跃长期投资的年度减排效果和节省
+            let activeReduction = 0;
+            let activeSavings = 0;
+            gameState.activeInvestments.forEach(investment => {
+                if (investment.remainingYears > 0) {
+                    activeReduction += investment.annualReduction;
+                    activeSavings += investment.annualSavings || 0;
+                }
+            });
+            
+            annualReduction += activeReduction;
+            totalSavings += activeSavings;
+            
+            // 更新DOM
+            document.getElementById('total-cost').textContent = `$${totalCost.toFixed(1)}M`;
+            document.getElementById('total-savings').textContent = `$${totalSavings.toFixed(1)}M`;
+            
+            const netCost = totalCost - totalSavings;
+            const netCostElement = document.getElementById('net-cost');
+            netCostElement.textContent = `$${netCost.toFixed(1)}M`;
+            
+            // 设置净成本颜色
+            if (netCost < 0) {
+                netCostElement.className = 'font-semibold text-primary';
+            } else if (netCost > 0) {
+                netCostElement.className = 'font-semibold text-danger';
+            } else {
+                netCostElement.className = 'font-semibold';
+            }
+            
+            document.getElementById('total-reduction').textContent = `${annualReduction.toFixed(0)}千吨`;
+            document.getElementById('total-allowance').textContent = allowanceImpact > 0 ? `+${allowanceImpact}` : allowanceImpact;
+            document.getElementById('reputation-impact').textContent = reputationImpact > 0 ? `+${reputationImpact.toFixed(1)}%` : `${reputationImpact.toFixed(1)}%`;
+            
+            // 检查是否超出预算
+            const budgetWarning = document.getElementById('budget-warning');
+            if (netCost > gameState.funds) {
+                netCostElement.className = 'font-semibold text-danger';
+                budgetWarning.classList.remove('hidden');
+            } else {
+                budgetWarning.classList.add('hidden');
+            }
+        }
+        
+        // 更新下一步按钮状态
+        function updateNextButton() {
+            // 如果净成本超过可用资金，禁用按钮
+            let totalCost = 0;
+            let totalSavings = 0;
+            
+            // 计算总成本和总节省
+            for (let i = 0; i < optionsData.tech.length; i++) {
+                totalCost += gameState.selectedOptions.tech[i] * optionsData.tech[i].unitCost;
+                totalSavings += gameState.selectedOptions.tech[i] * (optionsData.tech[i].annualSavings || 0);
+            }
+            for (let i = 0; i < optionsData.ops.length; i++) {
+                totalCost += gameState.selectedOptions.ops[i] * optionsData.ops[i].unitCost;
+                totalSavings += gameState.selectedOptions.ops[i] * (optionsData.ops[i].annualSavings || 0);
+            }
+            for (let i = 0; i < optionsData.carbon.length; i++) {
+                totalCost += gameState.selectedOptions.carbon[i] * optionsData.carbon[i].unitCost;
+            }
+            
+            const netCost = totalCost - totalSavings;
+            
+            if (netCost > gameState.funds) {
+                nextYearBtn.disabled = true;
+                nextYearBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                nextYearBtn.title = "决策净成本超过可用资金，请调整选择";
+            } else {
+                nextYearBtn.disabled = false;
+                nextYearBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                nextYearBtn.title = "";
+            }
+        }
+        
+        // 更新已选选项显示
+        function updateSelectedOptions() {
+            let selectedCount = 0;
+            const selectedContainer = document.getElementById('selected-options');
+            selectedContainer.innerHTML = '';
+            
+            // 计算总选择项目数
+            for (let category in gameState.selectedOptions) {
+                gameState.selectedOptions[category].forEach(quantity => {
+                    if (quantity > 0) selectedCount++;
+                });
+            }
+            
+            document.getElementById('selected-count').textContent = `已选项目: ${selectedCount}`;
+            
+            if (selectedCount === 0) {
+                selectedContainer.innerHTML = '<p class="text-gray-500 text-center">尚未做出决策</p>';
+                return;
+            }
+            
+            // 显示技术选项
+            for (let i = 0; i < gameState.selectedOptions.tech.length; i++) {
+                const quantity = gameState.selectedOptions.tech[i];
+                if (quantity > 0) {
+                    const option = optionsData.tech[i];
+                    selectedContainer.innerHTML += `
+                        <div class="bg-blue-50 p-3 rounded-lg mb-2">
+                            <div class="font-semibold text-gray-800">${option.name} ×${quantity}</div>
+                            <div class="text-sm text-gray-600 mt-1">
+                                成本: $${(quantity * option.unitCost).toFixed(1)}M
+                                ${option.annualSavings ? `, 年度节省: $${(quantity * option.annualSavings).toFixed(1)}M` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // 显示运营选项
+            for (let i = 0; i < gameState.selectedOptions.ops.length; i++) {
+                const quantity = gameState.selectedOptions.ops[i];
+                if (quantity > 0) {
+                    const option = optionsData.ops[i];
+                    let displayQuantity = quantity;
+                    let displayText = option.name;
+                    
+                    if (i === 0) {
+                        // SAF选项显示百分比
+                        displayText = `${option.name} ${quantity}%`;
+                    } else {
+                        displayText = `${option.name} ×${quantity}`;
+                    }
+                    
+                    selectedContainer.innerHTML += `
+                        <div class="bg-green-50 p-3 rounded-lg mb-2">
+                            <div class="font-semibold text-gray-800">${displayText}</div>
+                            <div class="text-sm text-gray-600 mt-1">
+                                成本: $${(quantity * option.unitCost).toFixed(1)}M
+                                ${option.annualSavings ? `, 年度节省: $${(quantity * option.annualSavings).toFixed(1)}M` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // 显示碳市场选项
+            for (let i = 0; i < gameState.selectedOptions.carbon.length; i++) {
+                const quantity = gameState.selectedOptions.carbon[i];
+                if (quantity > 0) {
+                    const option = optionsData.carbon[i];
+                    const cost = quantity * option.unitCost;
+                    let costText = '';
+                    
+                    if (i === 0) {
+                        costText = `成本: $${cost.toFixed(2)}M @ $${gameState.carbonPrices[i]}M/千吨`;
+                    } else if (i === 1) {
+                        costText = `收益: $${(-cost).toFixed(2)}M @ $${gameState.carbonPrices[i]}M/千吨`;
+                    } else {
+                        costText = `成本: $${cost.toFixed(1)}M`;
+                    }
+                    
+                    selectedContainer.innerHTML += `
+                        <div class="bg-yellow-50 p-3 rounded-lg mb-2">
+                            <div class="font-semibold text-gray-800">${option.name} ×${quantity}</div>
+                            <div class="text-sm text-gray-600 mt-1">
+                                ${costText}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // 显示随机事件
+        function triggerRandomEvent() {
+            // 25%几率触发事件
+            if (Math.random() < 0.25) {
+                const event = events[Math.floor(Math.random() * events.length)];
+                
+                document.getElementById('event-title').textContent = event.title;
+                document.getElementById('event-description').textContent = event.description + " " + event.effect();
+                
+                eventModal.classList.remove('hidden');
+            }
+        }
+        
+        // 关闭事件弹窗
+        function closeEvent() {
+            eventModal.classList.add('hidden');
+            updateUI();
+        }
+        
+        // 显示年度报告
+        function showAnnualReport(yearRecord) {
+            const reportTitle = document.getElementById('report-title');
+            const reportContent = document.getElementById('report-content');
+            
+            reportTitle.textContent = `${yearRecord.year}年度报告`;
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-gray-800 mb-3">年度概览</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">资金变化:</span>
+                                <span class="${yearRecord.fundsChange < 0 ? 'text-danger' : 'text-primary'} font-semibold">${yearRecord.fundsChange < 0 ? '-' : '+'}$${Math.abs(yearRecord.fundsChange).toFixed(1)}M</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">排放量变化:</span>
+                                <span class="${yearRecord.emissionChange > 0 ? 'text-danger' : 'text-secondary'} font-semibold">${yearRecord.emissionChange > 0 ? '+' : ''}${yearRecord.emissionChange}千吨</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">年度减排:</span>
+                                <span class="text-secondary font-semibold">${yearRecord.annualReduction}千吨</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">配额变化:</span>
+                                <span class="${yearRecord.allowanceChange < 0 ? 'text-danger' : 'text-primary'} font-semibold">${yearRecord.allowanceChange > 0 ? '+' : ''}${yearRecord.allowanceChange}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">声誉变化:</span>
+                                <span class="${yearRecord.reputationChange < 0 ? 'text-danger' : 'text-primary'} font-semibold">${yearRecord.reputationChange > 0 ? '+' : ''}${yearRecord.reputationChange}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-gray-800 mb-3">五年目标进度</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">累计减排目标:</span>
+                                <span class="font-semibold">${gameState.targetCumulativeReduction}千吨</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">已累计减排:</span>
+                                <span class="font-semibold">${gameState.cumulativeReduction.toFixed(0)}千吨</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                                <div class="bg-secondary h-3 rounded-full" style="width: ${Math.min(100, (gameState.cumulativeReduction / gameState.targetCumulativeReduction) * 100)}%"></div>
+                            </div>
+                            <div class="text-right text-sm text-gray-600 mt-1">
+                                ${Math.min(100, (gameState.cumulativeReduction / gameState.targetCumulativeReduction) * 100).toFixed(1)}% 完成
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 class="font-semibold text-lg text-gray-800 mb-3">决策详情</h4>
+            `;
+            
+            // 决策详情表格
+            html += `
+                <div class="overflow-x-auto mb-6">
+                    <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">决策领域</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">选择</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">数量</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">成本/收益</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">效果</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+            `;
+            
+            // 技术选项
+            for (let i = 0; i < yearRecord.tech.length; i++) {
+                if (yearRecord.tech[i].quantity > 0) {
+                    const option = yearRecord.tech[i];
+                    html += `
+                        <tr>
+                            <td class="py-3 px-4 text-sm text-gray-600">机队与技术</td>
+                            <td class="py-3 px-4 text-sm font-medium text-gray-800">${option.name}</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${option.quantity}</td>
+                            <td class="py-3 px-4 text-sm text-danger">-$${option.cost.toFixed(1)}M</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${option.annualReduction} 千吨/年减排, $${option.annualSavings.toFixed(1)}M/年节省</td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            // 运营选项
+            for (let i = 0; i < yearRecord.ops.length; i++) {
+                if (yearRecord.ops[i].quantity > 0) {
+                    const option = yearRecord.ops[i];
+                    let displayQuantity = option.quantity;
+                    let displayName = option.name;
+                    
+                    if (i === 0) {
+                        // SAF选项显示百分比
+                        displayName = `${option.name} ${option.quantity}%`;
+                    } else {
+                        displayName = `${option.name} ×${option.quantity}`;
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td class="py-3 px-4 text-sm text-gray-600">运营与燃料</td>
+                            <td class="py-3 px-4 text-sm font-medium text-gray-800">${displayName}</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${displayQuantity}</td>
+                            <td class="py-3 px-4 text-sm text-danger">-$${option.cost.toFixed(1)}M</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${option.annualReduction} 千吨/年减排, $${option.annualSavings.toFixed(1)}M/年节省</td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            // 碳市场选项
+            for (let i = 0; i < yearRecord.carbon.length; i++) {
+                if (yearRecord.carbon[i].quantity > 0) {
+                    const option = yearRecord.carbon[i];
+                    let costText = '';
+                    
+                    if (i === 0) {
+                        costText = `-$${option.cost.toFixed(2)}M @ $${option.price}M/千吨`;
+                    } else if (i === 1) {
+                        costText = `+$${(-option.cost).toFixed(2)}M @ $${option.price}M/千吨`;
+                    } else {
+                        costText = `-$${option.cost.toFixed(1)}M`;
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td class="py-3 px-4 text-sm text-gray-600">碳市场</td>
+                            <td class="py-3 px-4 text-sm font-medium text-gray-800">${option.name}</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${option.quantity}</td>
+                            <td class="py-3 px-4 text-sm ${i === 1 ? 'text-primary' : 'text-danger'}">${costText}</td>
+                            <td class="py-3 px-4 text-sm text-gray-600">${option.emissionOffset ? `抵消 ${option.emissionOffset} 千吨` : `配额 ${option.allowanceImpact > 0 ? '+' : ''}${option.allowanceImpact || 0}`}</td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            // 添加活跃投资项目信息
+            if (gameState.activeInvestments.length > 0) {
+                html += `
+                    <h4 class="font-semibold text-lg text-gray-800 mb-3">活跃投资项目</h4>
+                    <div class="overflow-x-auto mb-6">
+                        <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">项目名称</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">年度减排</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">年度节省</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">剩余年限</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                `;
+                
+                gameState.activeInvestments.forEach(investment => {
+                    if (investment.remainingYears > 0) {
+                        html += `
+                            <tr>
+                                <td class="py-3 px-4 text-sm font-medium text-gray-800">${investment.name}</td>
+                                <td class="py-3 px-4 text-sm text-secondary">${investment.annualReduction} 千吨</td>
+                                <td class="py-3 px-4 text-sm text-primary">$${investment.annualSavings || 0}M</td>
+                                <td class="py-3 px-4 text-sm text-gray-600">${investment.remainingYears} 年</td>
+                            </tr>
+                        `;
+                    }
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            // 添加绩效评估
+            const yearProgress = (gameState.year - 2024) / 5;
+            const targetProgress = gameState.cumulativeReduction / gameState.targetCumulativeReduction;
+            let performanceMessage = "";
+            
+            if (targetProgress >= yearProgress * 1.2) {
+                performanceMessage = "优秀! 你当前的减排进度超过了时间进度，继续保持。";
+            } else if (targetProgress >= yearProgress) {
+                performanceMessage = "良好! 你当前的减排进度符合时间进度，继续努力。";
+            } else {
+                performanceMessage = "需要改进! 你当前的减排进度落后于时间进度，需要加强减排措施。";
+            }
+            
+            html += `
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">绩效评估</h4>
+                    <p class="text-gray-700">${performanceMessage}</p>
+                </div>
+            `;
+            
+            reportContent.innerHTML = html;
+            reportModal.classList.remove('hidden');
+        }
+        
+        // 关闭报告弹窗
+        function closeReport() {
+            reportModal.classList.add('hidden');
+        }
+        
+        // 显示五年总结报告
+        function showFiveYearReport() {
+            const reportTitle = document.getElementById('report-title');
+            const reportContent = document.getElementById('report-content');
+            
+            reportTitle.textContent = "五年规划总结报告 (2024-2028)";
+            
+            // 计算总变化
+            const initialFunds = 500;
+            const initialReputation = 75;
+            
+            const totalFundsChange = gameState.funds - initialFunds;
+            const totalReputationChange = gameState.reputation - initialReputation;
+            
+            // 计算减排目标完成情况
+            const reductionPercentage = (gameState.cumulativeReduction / gameState.targetCumulativeReduction) * 100;
+            
+            // 计算罚款（如果未完成目标）
+            let penalty = 0;
+            if (gameState.cumulativeReduction < gameState.targetCumulativeReduction) {
+                const unmetReduction = gameState.targetCumulativeReduction - gameState.cumulativeReduction;
+                penalty = unmetReduction * gameState.penaltyPerTon;
+            }
+            
+            let html = `
+                <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                    <h4 class="font-semibold text-xl text-gray-800 mb-4 text-center">总体绩效</h4>
+                    <p class="text-gray-700 text-center mb-4">
+                        经过五年的减排努力，您的航空公司${reductionPercentage >= 100 ? '成功' : '未能'}完成减排目标。
+                    </p>
+                    
+                    ${penalty > 0 ? `
+                    <div class="bg-red-50 p-4 rounded-lg mb-4">
+                        <div class="flex items-center text-danger font-semibold">
+                            <i class="fa fa-exclamation-triangle mr-2"></i>
+                            未完成目标罚款: $${penalty.toFixed(1)}M
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">
+                            由于累计减排量(${gameState.cumulativeReduction.toFixed(0)}千吨)未达到目标(${gameState.targetCumulativeReduction}千吨)，
+                            每少减排1千吨罚款$${gameState.penaltyPerTon}M。
+                        </p>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold ${totalFundsChange - penalty >= 0 ? 'text-primary' : 'text-danger'}">
+                                    ${totalFundsChange - penalty >= 0 ? '+' : ''}$${(totalFundsChange - penalty).toFixed(1)}M
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1">资金变化</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-secondary">
+                                    ${gameState.cumulativeReduction.toFixed(0)}千吨
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1">累计减排</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold ${reductionPercentage >= 100 ? 'text-secondary' : 'text-warning'}">
+                                    ${reductionPercentage.toFixed(1)}%
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1">目标完成度</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold ${totalReputationChange >= 0 ? 'text-primary' : 'text-danger'}">
+                                    ${totalReputationChange >= 0 ? '+' : ''}${totalReputationChange.toFixed(0)}%
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1">声誉变化</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 class="font-semibold text-xl text-gray-800 mb-4">年度表现</h4>
+                <div class="overflow-x-auto mb-6">
+                    <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">年份</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">资金变化</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">排放变化</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">减排量</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">配额变化</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-700">声誉变化</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+            `;
+            
+            // 添加每年决策历史
+            gameState.yearSummaries.forEach(summary => {
+                html += `
+                    <tr>
+                        <td class="py-3 px-4 text-sm font-medium text-gray-800">${summary.year}</td>
+                        <td class="py-3 px-4 text-sm ${summary.fundsChange < 0 ? 'text-danger' : 'text-primary'}">${summary.fundsChange < 0 ? '-' : '+'}$${Math.abs(summary.fundsChange).toFixed(1)}M</td>
+                        <td class="py-3 px-4 text-sm ${summary.emissionChange > 0 ? 'text-danger' : 'text-secondary'}">${summary.emissionChange > 0 ? '+' : ''}${summary.emissionChange}千吨</td>
+                        <td class="py-3 px-4 text-sm text-secondary">${summary.annualReduction}千吨</td>
+                        <td class="py-3 px-4 text-sm ${summary.allowanceChange < 0 ? 'text-danger' : 'text-primary'}">${summary.allowanceChange > 0 ? '+' : ''}${summary.allowanceChange}</td>
+                        <td class="py-3 px-4 text-sm ${summary.reputationChange < 0 ? 'text-danger' : 'text-primary'}">${summary.reputationChange > 0 ? '+' : ''}${summary.reputationChange}%</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h4 class="font-semibold text-xl text-gray-800 mb-4">绩效评估</h4>
+                <div class="bg-blue-50 p-6 rounded-lg mb-6">
+                    <p class="text-gray-700 mb-4">${getPerformanceAssessment(gameState.cumulativeReduction, gameState.targetCumulativeReduction, totalFundsChange - penalty, gameState.reputation)}</p>
+                    
+                    <h5 class="font-semibold text-lg text-gray-800 mb-3">建议</h5>
+                    <p class="text-gray-700">${getRecommendations(gameState.cumulativeReduction, gameState.targetCumulativeReduction, gameState.funds - penalty)}</p>
+                </div>
+                
+                <div class="text-center">
+                    <button id="play-again-btn" class="bg-gradient-primary text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:-translate-y-1 shadow-lg hover:shadow-xl">
+                        再次挑战
+                    </button>
+                </div>
+            `;
+            
+            reportContent.innerHTML = html;
+            reportModal.classList.remove('hidden');
+            
+            // 添加再次挑战按钮事件
+            document.getElementById('play-again-btn').addEventListener('click', resetGame);
+            
+            // 应用罚款
+            if (penalty > 0) {
+                gameState.funds -= penalty;
+                updateUI();
+            }
+        }
+        
+        // 获取绩效评估
+        function getPerformanceAssessment(actualReduction, targetReduction, fundsChange, reputation) {
+            const reductionPercentage = (actualReduction / targetReduction) * 100;
+            
+            if (reductionPercentage >= 100 && fundsChange >= 0 && reputation >= 80) {
+                return "卓越表现! 您在保持财务健康的同时，超额完成减排目标，公司声誉大幅提升。您的航空公司已成为行业领导者，为可持续航空树立了标杆。";
+            } else if (reductionPercentage >= 100 && fundsChange >= -50) {
+                return "良好表现! 您成功完成了减排目标，虽然财务状况略有下降，但整体表现符合预期。公司声誉保持稳定，为未来发展奠定了基础。";
+            } else if (reductionPercentage >= 80 && fundsChange >= -100) {
+                return "合格表现! 您基本完成了减排目标的80%以上，但财务状况有待改善。建议未来更加注重成本控制和投资回报。";
+            } else if (reductionPercentage >= 60) {
+                return "需要改进! 您实现了部分减排目标，但未能完全达到要求。财务状况和公司声誉都受到了一定影响，需要重新评估战略。";
+            } else if (reductionPercentage < 60 && fundsChange < -100) {
+                return "表现不佳! 减排效果不理想且财务状况恶化，公司声誉受损严重。建议全面审视减排策略，寻求更有效的解决方案。";
+            } else {
+                return "表现不佳! 减排目标未能达成，公司面临罚款和声誉损失。建议加强对可持续技术的投资，并优化运营策略。";
+            }
+        }
+        
+        // 获取建议
+        function getRecommendations(actualReduction, targetReduction, funds) {
+            let recommendations = [];
+            
+            if (actualReduction < targetReduction) {
+                recommendations.push("考虑增加对长期减排技术的投资，如新机型购买和旧机队改造，这些投资虽然前期成本高，但长期收益稳定。");
+                recommendations.push("优化碳市场交易策略，在价格低时购买配额，价格高时出售多余配额，提高资金利用效率。");
+            }
+            
+            if (funds < 100) {
+                recommendations.push("资金紧张，建议优先考虑投资回报率高的项目，如航线优化和地勤电气化，同时减少不必要的开支。");
+            }
+            
+            if (actualReduction >= targetReduction && funds > 200) {
+                recommendations.push("减排目标已达成且资金充足，可以考虑加大对未来技术的研发投入，为长期可持续发展奠定基础。");
+                recommendations.push("增加对碳抵消项目的投资，提升公司声誉，同时为未来可能的政策变化做好准备。");
+            }
+            
+            if (recommendations.length === 0) {
+                return "您的表现已经很好，建议继续保持当前的平衡策略，同时密切关注行业新技术和政策变化，及时调整战略。";
+            }
+            
+            return recommendations.join(" ");
+        }
+        
+        // 进入下一年
+        function nextYear() {
+            // 计算总成本和应用效果
+            let totalCost = 0;
+            let totalSavings = 0;
+            let annualReduction = 0;
+            let totalAllowanceImpact = 0;
+            let totalReputationImpact = 0;
+            let emissionOffset = 0;
+            
+            // 更新基准情景累计排放
+            gameState.baselineCumulative += gameState.baseEmissions;
+            
+            // 记录本年决策
+            const yearRecord = {
+                year: gameState.year,
+                tech: [],
+                ops: [],
+                carbon: [],
+                fundsChange: 0,
+                emissionChange: 0,
+                allowanceChange: 0,
+                reputationChange: 0
+            };
+            
+            // 处理技术选项 - 添加新的长期投资
+            for (let i = 0; i < gameState.selectedOptions.tech.length; i++) {
+                const quantity = gameState.selectedOptions.tech[i];
+                if (quantity > 0) {
+                    const option = optionsData.tech[i];
+                    const cost = quantity * option.unitCost;
+                    totalCost += cost;
+                    
+                    // 处理未来技术投资
+                    if (option.futureBenefit) {
+                        gameState.futureTechInvested += 1;
+                        // 如果投资未来技术超过2年，开始产生减排效果
+                        if (gameState.futureTechInvested >= 2) {
+                            annualReduction += 30 * quantity; // 每年减少30千吨乘以投资数量
+                        }
+                    } else {
+                        // 添加长期投资项目
+                        for (let j = 0; j < quantity; j++) {
+                            gameState.activeInvestments.push({
+                                name: option.name,
+                                annualReduction: option.annualEmissionReduction,
+                                annualSavings: option.annualSavings || 0,
+                                remainingYears: option.duration,
+                                initialYear: gameState.year
+                            });
+                        }
+                        annualReduction += quantity * option.annualEmissionReduction;
+                        totalSavings += quantity * (option.annualSavings || 0);
+                    }
+                    
+                    totalReputationImpact += quantity * option.reputationImpact;
+                    
+                    // 记录决策
+                    yearRecord.tech.push({
+                        name: option.name,
+                        quantity: quantity,
+                        cost: cost,
+                        annualReduction: option.futureBenefit ? (gameState.futureTechInvested >= 2 ? 30 * quantity : 0) : quantity * option.annualEmissionReduction,
+                        annualSavings: option.annualSavings || 0
+                    });
+                }
+            }
+            
+            // 处理运营选项
+            for (let i = 0; i < gameState.selectedOptions.ops.length; i++) {
+                const quantity = gameState.selectedOptions.ops[i];
+                if (quantity > 0) {
+                    const option = optionsData.ops[i];
+                    let cost = 0;
+                    let emissionReduction = 0;
+                    let savings = 0;
+                    
+                    if (i === 0) {
+                        // SAF选项（百分比）
+                        cost = quantity * option.unitCost;
+                        emissionReduction = quantity * option.annualEmissionReduction;
+                    } else {
+                        cost = quantity * option.unitCost;
+                        emissionReduction = quantity * option.annualEmissionReduction;
+                        savings = quantity * (option.annualSavings || 0);
+                    }
+                    
+                    totalCost += cost;
+                    annualReduction += emissionReduction;
+                    totalSavings += savings;
+                    totalReputationImpact += quantity * option.reputationImpact;
+                    
+                    // 如果是长期运营投资，添加到活跃投资
+                    if (option.duration > 1) {
+                        for (let j = 0; j < quantity; j++) {
+                            gameState.activeInvestments.push({
+                                name: option.name,
+                                annualReduction: option.annualEmissionReduction,
+                                annualSavings: option.annualSavings || 0,
+                                remainingYears: option.duration,
+                                initialYear: gameState.year
+                            });
+                        }
+                    }
+                    
+                    // 记录决策
+                    yearRecord.ops.push({
+                        name: option.name,
+                        quantity: quantity,
+                        cost: cost,
+                        annualReduction: emissionReduction,
+                        annualSavings: savings,
+                        isPercentage: option.isPercentage || false
+                    });
+                }
+            }
+            
+            // 处理碳市场选项
+            for (let i = 0; i < gameState.selectedOptions.carbon.length; i++) {
+                const quantity = gameState.selectedOptions.carbon[i];
+                if (quantity > 0) {
+                    const option = optionsData.carbon[i];
+                    const cost = quantity * option.unitCost;
+                    
+                    totalCost += cost;
+                    
+                    if (option.type === "offset") {
+                        // 碳抵消项目：部分直接减排，部分转化为配额
+                        emissionOffset += quantity * option.unitEmissionOffset;
+                        totalAllowanceImpact += quantity * option.unitAllowanceImpact;
+                    } else {
+                        totalAllowanceImpact += quantity * (option.unitAllowanceImpact || 0);
+                    }
+                    
+                    if (i === 0) {
+                        // 购买配额的声誉影响（每10千吨-0.5%）
+                        totalReputationImpact += (quantity / 10) * option.reputationImpact;
+                    } else if (i === 2) {
+                        // 碳抵消项目的声誉影响（每5千吨+1.5%）
+                        totalReputationImpact += (quantity / 5) * option.reputationImpact;
+                    }
+                    
+                    // 记录决策
+                    yearRecord.carbon.push({
+                        name: option.name,
+                        quantity: quantity,
+                        cost: cost,
+                        price: i < 2 ? gameState.carbonPrices[i] : 0,
+                        allowanceImpact: option.type === "offset" ? quantity * option.unitAllowanceImpact : quantity * (option.unitAllowanceImpact || 0),
+                        emissionOffset: option.type === "offset" ? quantity * option.unitEmissionOffset : 0
+                    });
+                }
+            }
+            
+            // 处理活跃的长期投资项目
+            let activeReduction = 0;
+            let activeSavings = 0;
+            const stillActiveInvestments = [];
+            
+            gameState.activeInvestments.forEach(investment => {
+                if (investment.remainingYears > 0) {
+                    activeReduction += investment.annualReduction;
+                    activeSavings += investment.annualSavings || 0;
+                    stillActiveInvestments.push({
+                        ...investment,
+                        remainingYears: investment.remainingYears - 1
+                    });
+                }
+            });
+            
+            gameState.activeInvestments = stillActiveInvestments;
+            annualReduction += activeReduction;
+            totalSavings += activeSavings;
+            
+            // 如果没有选择技术选项，重置未来技术投资计数
+            if (gameState.selectedOptions.tech[2] === 0) {
+                gameState.futureTechInvested = 0;
+            }
+            
+            // 应用变化
+            const netCost = totalCost - totalSavings;
+            gameState.funds -= netCost;
+            gameState.emissions = gameState.baseEmissions - annualReduction;
+            gameState.allowances += totalAllowanceImpact;
+            gameState.reputation += totalReputationImpact;
+            
+            // 处理碳抵消
+            if (emissionOffset > 0) {
+                gameState.emissions -= emissionOffset;
+            }
+            
+            // 更新累计减排量
+            gameState.cumulativeReduction += annualReduction + emissionOffset;
+            
+            // 确保数值在合理范围内
+            gameState.funds = Math.max(gameState.funds, 0);
+            gameState.emissions = Math.max(gameState.emissions, 0);
+            gameState.reputation = Math.max(0, Math.min(gameState.reputation, 100));
+            
+            // 记录变化量
+            yearRecord.fundsChange = -netCost;
+            yearRecord.emissionChange = -annualReduction - emissionOffset;
+            yearRecord.allowanceChange = totalAllowanceImpact;
+            yearRecord.reputationChange = totalReputationImpact;
+            yearRecord.annualReduction = annualReduction + emissionOffset;
+            
+            // 保存历史记录
+            gameState.history.push(yearRecord);
+            
+            // 保存年度摘要
+            gameState.yearSummaries.push({
+                year: gameState.year,
+                funds: gameState.funds,
+                emissions: gameState.emissions,
+                allowances: gameState.allowances,
+                reputation: gameState.reputation,
+                fundsChange: -netCost,
+                emissionChange: -annualReduction - emissionOffset,
+                annualReduction: annualReduction + emissionOffset,
+                allowanceChange: totalAllowanceImpact,
+                reputationChange: totalReputationImpact
+            });
+            
+            // 进入下一年
+            gameState.year++;
+            
+            // 更新碳市场价格（随机波动）
+            const fluctuation = 0.1; // 10%的波动
+            const change = (Math.random() * fluctuation * 2) - fluctuation; // -10% 到 +10%
+            gameState.carbonPriceRange.min = parseFloat((gameState.carbonPriceRange.min * (1 + change)).toFixed(2));
+            gameState.carbonPriceRange.max = parseFloat((gameState.carbonPriceRange.max * (1 + change)).toFixed(2));
+            updateCarbonPriceRange();
+            
+            // 重置选择
+            resetSelections();
+            
+            // 更新UI
+            updateUI();
+            
+            // 显示年度报告
+            showAnnualReport(yearRecord);
+            
+            // 触发随机事件
+            triggerRandomEvent();
+            
+            // 检查游戏结束条件（五年规划）
+            if (gameState.year > 2028) {
+                setTimeout(() => {
+                    showFiveYearReport();
+                }, 1000);
+            }
+        }
+        
+        // 重置所有选择
+        function resetSelections() {
+            // 重置选择状态
+            gameState.selectedOptions = {
+                tech: [0, 0, 0],
+                ops: [0, 0, 0],
+                carbon: [0, 0, 0]
+            };
+            
+            // 重置碳价格
+            gameState.carbonPrices = [0, 0];
+            
+            // 更新数量显示（按钮控制的选项）
+            for (let category in gameState.selectedOptions) {
+                for (let i = 0; i < gameState.selectedOptions[category].length; i++) {
+                    const quantityDisplay = document.getElementById(`${category}-quantity-${i}`);
+                    if (quantityDisplay) {
+                        quantityDisplay.textContent = '0';
+                    }
+                }
+            }
+            
+            // 更新输入框的值（SAF和碳市场选项）
+            document.getElementById('ops-input-0').value = '0';
+            document.getElementById('carbon-input-0').value = '0';
+            document.getElementById('carbon-input-1').value = '0';
+            
+            // 重置碳价格输入框
+            document.getElementById('carbon-price-0').value = '';
+            document.getElementById('carbon-price-1').value = '';
+            
+            // 重置碳成本显示
+            document.getElementById('carbon-cost-0').innerHTML = '<i class="fa fa-money mr-1"></i> 成本: $0.00M';
+            document.getElementById('carbon-cost-1').innerHTML = '<i class="fa fa-money mr-1"></i> 收益: $0.00M';
+            
+            // 隐藏价格警告
+            document.getElementById('carbon-price-warning-0').style.display = 'none';
+            document.getElementById('carbon-price-warning-1').style.display = 'none';
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            gameState.year = 2024;
+            gameState.funds = 500;
+            gameState.emissions = 480;
+            gameState.allowances = 200;
+            gameState.reputation = 75;
+            gameState.carbonPriceRange = { min: 0.80, max: 1.20 };
+            gameState.history = [];
+            gameState.futureTechInvested = 0;
+            gameState.cumulativeReduction = 0;
+            gameState.baselineCumulative = 0;
+            gameState.activeInvestments = [];
+            gameState.yearSummaries = [];
+            
+            // 重置选项成本（可能被事件修改）
+            optionsData.tech[0].unitCost = 60;
+            optionsData.tech[1].unitCost = 35;
+            optionsData.tech[2].unitCost = 25;
+            
+            optionsData.ops[0].unitCost = 3.5;
+            optionsData.ops[1].unitCost = 12;
+            optionsData.ops[2].unitCost = 18;
+            
+            optionsData.carbon[2].unitCost = 10;
+            
+            resetSelections();
+            updateUI();
+            
+            // 关闭所有弹窗
+            eventModal.classList.add('hidden');
+            reportModal.classList.add('hidden');
+            helpModal.classList.add('hidden');
+        }
+        
+        // 初始化游戏
+        window.onload = function() {
+            // 检查练习是否完成
+            const practiceCompleted = localStorage.getItem('practiceCompleted');
+            if (!practiceCompleted) {
+                // 如果练习未完成，显示提示并跳转到练习页面
+                alert('请先完成练习模式，了解游戏机制后再开始游戏。');
+                window.location.href = 'tutorial.html';
+                return;
+            }
+            
+            // 初始化UI
+            updateUI();
+            
+            // 添加事件监听器
+            nextYearBtn.addEventListener('click', nextYear);
+            closeEventBtn.addEventListener('click', closeEvent);
+            closeReportBtn.addEventListener('click', closeReport);
+            helpBtn.addEventListener('click', () => helpModal.classList.remove('hidden'));
+            closeHelpBtn.addEventListener('click', () => helpModal.classList.add('hidden'));
+            resetBtn.addEventListener('click', resetGame);
+        };
+    </script>
+</body>
+</html>
